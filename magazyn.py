@@ -1,4 +1,4 @@
-# %%writefile magazyn.py
+%%writefile magazyn.py
 import random
 import pandas as pd
 
@@ -33,7 +33,6 @@ def przyjecie(df: pd.DataFrame, nazwa: str, n: int) -> pd.DataFrame:
     """
     Przyjmuje towar do magazynu. Zwraca nowy DataFrame (kopia).
     """
-    # Kopia DataFrame zapobiega problemom z modyfikacją oryginalnego obiektu
     nowy_df = df.copy()
     nazwa_znormalizowana = nazwa.strip()
 
@@ -45,7 +44,7 @@ def przyjecie(df: pd.DataFrame, nazwa: str, n: int) -> pd.DataFrame:
         index = nowy_df[maska].index[0]
         nowy_df.loc[index, "liczba"] += n
     else:
-        # Dodanie nowego wiersza za pomocą pd.concat (zgodnie z wymogami)
+        # Dodanie nowego wiersza za pomocą pd.concat
         nowy_wiersz = pd.DataFrame([{"nazwa": nazwa_znormalizowana, "liczba": n}])
         nowy_df = pd.concat([nowy_df, nowy_wiersz], ignore_index=True)
 
@@ -73,3 +72,20 @@ def wydanie(df: pd.DataFrame, nazwa: str, n: int) -> pd.DataFrame:
     nowy_df.loc[index, "liczba"] = obecny_stan - n
 
     return nowy_df
+
+def sprawdz_brak_do_zamowienia(df: pd.DataFrame, nazwa: str, n: int) -> int:
+    """
+    Sprawdza, ile sztuk brakuje do realizacji zamówienia na n sztuk.
+    Zwraca 0, jeśli stan jest wystarczający, lub liczbę brakujących sztuk.
+    """
+    nazwa_znormalizowana = nazwa.strip().lower()
+    maska = df["nazwa"].str.lower() == nazwa_znormalizowana
+    
+    if not maska.any():
+        return n
+    
+    obecny_stan = df[maska]["liczba"].values[0]
+    if obecny_stan >= n:
+        return 0
+    else:
+        return n - obecny_stan
